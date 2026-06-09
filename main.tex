@@ -160,7 +160,7 @@ fastapi dev main.py
 \end{frame}
 
 \begin{frame}[fragile]{Reading the server output}
-    Try accessing the URL with Module A.1 API test tool.
+    Try accessing the URL with the Module A.1 API test tool.
 
     \begin{minted}{text}
 INFO:     Uvicorn running on http://127.0.0.1:8000
@@ -323,7 +323,7 @@ def receiver(data: SecretMessage):
             f"User {data.user} sent '{data.message}' on {data.date}."}
     \end{minted}
 
-FastAPI \textit{rejects malformatted body} with \texttt{422 Unprocessable Entity}.
+FastAPI \textit{rejects a malformatted body} with \texttt{422 Unprocessable Entity}.
 \end{frame}
 
 \begin{frame}[fragile]{Receiving images}
@@ -377,7 +377,7 @@ def create_item(item: dict):
 \end{frame}
 
 \begin{frame}[fragile]{Streaming responses with SSE}
-A SSE-enalbed server mirrors the SSE-enabled client in Module A.2.
+An SSE-enabled server mirrors the SSE-enabled client in Module A.2.
     A generator wrapped in \texttt{StreamingResponse} emits the events.
 
     \begin{minted}{python}
@@ -434,12 +434,12 @@ def stream():
 \begin{frame}{What you should walk away with}
     By the end of the exercise, you should be able to:
     \begin{enumerate}
-        \item Understand how the servers behind the APIs you've been interacting with is implemented
+        \item Understand how the servers behind the APIs you've been interacting with are implemented
         \item Design and implement an API server that mirrors the shape of a production AI API server
     \end{enumerate}
 
     \vspace{0.5em}
-    In the next module, we plugin real AI models into our API server.
+    In the next module, we plug in real AI models into our API server.
 \end{frame}
 
 
