@@ -29,6 +29,11 @@
 \AtBeginSubsection{}  % Remove subsection title slides
 \setbeamertemplate{navigation symbols}{}  % Remove bottom nav tools
 % \setbeamertemplate{headline}{}  % Remove top navbar
+\ifdefined\hidenotes\else
+    \setbeameroption{show notes on second screen=right}
+    \setbeamerfont{note page}{size=\large}
+    \hypersetup{pdfkeywords={SP-Right}}
+\fi
 
 % defs
 \def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
@@ -68,6 +73,8 @@
             \includegraphics[keepaspectratio, scale=0.5]{aau-logo-left-uk}
         \end{center}
     \end{figure}
+\note{
+}
 \end{frame}
 
 
@@ -75,6 +82,8 @@
 \tableofcontents[sectionstyle=show,
 subsectionstyle=show/shaded/hide,
 subsubsectionstyle=show/shaded/hide]
+\note{
+}
 \end{frame}
 
 
@@ -90,6 +99,8 @@ We pointed our browsers, testing tools, and Python scripts at APIs that someone 
 
     \vspace{0.5em}
 In this module we flip the role and become \textbf{API producers}, \textit{building our own API server} that other programs can talk to.
+\note{
+}
 \end{frame}
 
 
@@ -104,6 +115,8 @@ In this module we flip the role and become \textbf{API producers}, \textit{build
     \end{figure}
 
     We can do exactly the same thing on our own machine, just at a smaller scale.
+\note{
+}
 \end{frame}
 
 
@@ -121,6 +134,8 @@ In this module we flip the role and become \textbf{API producers}, \textit{build
     \end{enumerate}
 
     An API server framework takes care of those for us.
+\note{
+}
 \end{frame}
 
 
@@ -139,6 +154,8 @@ pip install "fastapi[standard]"
         \end{minted}
 \texttt{[standard]} also installs \texttt{uvicorn}, a small program that we need for running our FastAPI app in practice.
     \end{block}
+\note{
+}
 \end{frame}
 
 
@@ -163,6 +180,8 @@ fastapi dev main.py
 
     \texttt{@app.get("/")} attaches a function to the \texttt{GET /} route.
     FastAPI turns the returned dict into a JSON response.
+\note{
+}
 \end{frame}
 
 
@@ -182,6 +201,8 @@ INFO:     127.0.0.1:56835 - "GET / HTTP/1.1" 200 OK
         \item \texttt{8000} is the port our server is listening on
         \item Every request gets logged with its sender's address, method, path, and status code
     \end{itemize}
+\note{
+}
 \end{frame}
 
 
@@ -204,6 +225,8 @@ def get_secret():
 
     The function name is up to us.
     FastAPI only cares about the decorator and the path.
+\note{
+}
 \end{frame}
 
 
@@ -223,6 +246,8 @@ def whoami(user_agent: str | None = Header(default=None)):
         \item The parameter \texttt{user\_agent} maps to the \texttt{User-Agent} header
         \item Underscores convert to dashes, case-insensitive
     \end{itemize}
+\note{
+}
 \end{frame}
 
 
@@ -243,6 +268,8 @@ Existing clients might still expect the old format, and shipping a breaking chan
             \includegraphics[width=0.5\textwidth]{api_version_update}
         \end{center}
     \end{figure}
+\note{
+}
 \end{frame}
 
 
@@ -264,6 +291,8 @@ def get_secret_v2():
 app.include_router(v1_router)
 app.include_router(v2_router)
     \end{minted}
+\note{
+}
 \end{frame}
 
 
@@ -285,6 +314,8 @@ def get_secret(user: int = 0):
         \end{minted}
         \texttt{GET /secret?user=2} returns the personalized message.
     \end{block}
+\note{
+}
 \end{frame}
 
 
@@ -303,6 +334,8 @@ As soon as we want clients to \textbf{send us something more substantial} than a
 
     \vspace{0.5em}
     This is also the method most AI APIs use for actual inference calls, since the prompt, the image, or whatever else we want the model to process is shipped through the request body.
+\note{
+}
 \end{frame}
 
 
@@ -318,6 +351,8 @@ Convenient but fragile.
 \item Nothing stops a client from sending a body with an \textit{unexpected format}: a missing field, an extra field, or the wrong type for an existing field
 \item The endpoint will happily accept all of them, and \textit{the bug only surfaces later}, deep inside the function, when we try to use a value that does not look the way we assumed
 \end{enumerate}
+\note{
+}
 \end{frame}
 
 
@@ -339,6 +374,8 @@ def receiver(data: SecretMessage):
     \end{minted}
 
 FastAPI \textit{rejects a malformatted body} with \texttt{422 Unprocessable Entity}.
+\note{
+}
 \end{frame}
 
 
@@ -360,6 +397,8 @@ def inspect(req: ImageRequest):
         raise HTTPException(status_code=400, detail=f"Invalid image: {e}")
     return {"format": image.format, "size": image.size}
     \end{minted}
+\note{
+}
 \end{frame}
 
 
@@ -381,6 +420,8 @@ def create_item(item: dict):
         headers={"X-Server-Note": "thanks for the order"},
     )
     \end{minted}
+\note{
+}
 \end{frame}
 
 
@@ -392,6 +433,8 @@ def create_item(item: dict):
 def create_item(item: dict):
     return {"created": item}  # returns status code 201 by default
     \end{minted}
+\note{
+}
 \end{frame}
 
 
@@ -415,6 +458,8 @@ def stream():
     \end{minted}
 
     Each \texttt{yield} sends one chunk. \texttt{media\_type} prevents proxy buffering.
+\note{
+}
 \end{frame}
 
 
@@ -434,6 +479,8 @@ def stream():
 
     No real AI yet.
     Endpoints can return hardcoded data.
+\note{
+}
 \end{frame}
 
 
@@ -450,6 +497,8 @@ def stream():
     \vspace{0.5em}
     By the end, you have a small but real API server that mirrors production AI APIs.
     Next module fills in the missing piece: the model behind the endpoints.
+\note{
+}
 \end{frame}
 
 
@@ -462,6 +511,8 @@ def stream():
 
     \vspace{0.5em}
     In the next module, we plug in real AI models into our API server.
+\note{
+}
 \end{frame}
 
 
@@ -476,6 +527,8 @@ def stream():
 {\small \faEnvelope\ \href{mailto:lyan@cs.aau.dk}{lyan@cs.aau.dk} \\
 \faGlobe\ \href{https://www.yanlincs.com}{www.yanlincs.com}}
 \end{center}
+\note{
+}
 \end{frame}
 
 \end{document}
