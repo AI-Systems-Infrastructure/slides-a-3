@@ -70,11 +70,13 @@
     \end{figure}
 \end{frame}
 
+
 \begin{frame}
 \tableofcontents[sectionstyle=show,
 subsectionstyle=show/shaded/hide,
 subsubsectionstyle=show/shaded/hide]
 \end{frame}
+
 
 
 \section{From Consumer to Producer}
@@ -90,6 +92,7 @@ We pointed our browsers, testing tools, and Python scripts at APIs that someone 
 In this module we flip the role and become \textbf{API producers}, \textit{building our own API server} that other programs can talk to.
 \end{frame}
 
+
 \begin{frame}{What an API server is}
     The publicly accessible APIs we played with are not magic.
     They are served by a program called an \emphasis{API server}: it sits at some address on the network, listens for incoming HTTP requests, and sends back HTTP responses.
@@ -102,6 +105,7 @@ In this module we flip the role and become \textbf{API producers}, \textit{build
 
     We can do exactly the same thing on our own machine, just at a smaller scale.
 \end{frame}
+
 
 
 \section{Getting Started with FastAPI}
@@ -119,6 +123,7 @@ In this module we flip the role and become \textbf{API producers}, \textit{build
     An API server framework takes care of those for us.
 \end{frame}
 
+
 \begin{frame}[fragile]{Why FastAPI}
     A modern Python framework for building APIs, widely used in AI projects.
 
@@ -135,6 +140,7 @@ pip install "fastapi[standard]"
 \texttt{[standard]} also installs \texttt{uvicorn}, a small program that we need for running our FastAPI app in practice.
     \end{block}
 \end{frame}
+
 
 \begin{frame}[fragile]{A minimal API Server}
     \begin{block}{\texttt{main.py}}
@@ -159,6 +165,7 @@ fastapi dev main.py
     FastAPI turns the returned dict into a JSON response.
 \end{frame}
 
+
 \begin{frame}[fragile]{Reading the server output}
     Try accessing the URL with the Module A.1 API test tool.
 
@@ -176,6 +183,7 @@ INFO:     127.0.0.1:56835 - "GET / HTTP/1.1" 200 OK
         \item Every request gets logged with its sender's address, method, path, and status code
     \end{itemize}
 \end{frame}
+
 
 
 \section{Creating \texttt{GET} Endpoints}
@@ -198,6 +206,7 @@ def get_secret():
     FastAPI only cares about the decorator and the path.
 \end{frame}
 
+
 \begin{frame}[fragile]{Reading request headers}
     Sometimes an endpoint needs to look at the request headers, for example to figure out who is calling.
     FastAPI exposes them through the \texttt{Header} dependency.
@@ -215,6 +224,7 @@ def whoami(user_agent: str | None = Header(default=None)):
         \item Underscores convert to dashes, case-insensitive
     \end{itemize}
 \end{frame}
+
 
 \begin{frame}{API versioning}
 Once an API is in use, \textit{changing the API specification} is risky.
@@ -235,6 +245,7 @@ Existing clients might still expect the old format, and shipping a breaking chan
     \end{figure}
 \end{frame}
 
+
 \begin{frame}[fragile]{Versioning with \texttt{APIRouter}}
     \begin{minted}{python}
 from fastapi import APIRouter
@@ -254,6 +265,7 @@ app.include_router(v1_router)
 app.include_router(v2_router)
     \end{minted}
 \end{frame}
+
 
 \begin{frame}[fragile]{URL templates and query parameters}
     \begin{block}{URL template, placeholder in the path}
@@ -276,6 +288,7 @@ def get_secret(user: int = 0):
 \end{frame}
 
 
+
 \section{Creating \texttt{POST} Endpoints}
 
 \begin{frame}{When we need \texttt{POST} endpoints}
@@ -292,6 +305,7 @@ As soon as we want clients to \textbf{send us something more substantial} than a
     This is also the method most AI APIs use for actual inference calls, since the prompt, the image, or whatever else we want the model to process is shipped through the request body.
 \end{frame}
 
+
 \begin{frame}[fragile]{Reading the body, the naive way}
     \begin{minted}{python}
 @app.post("/echo")
@@ -305,6 +319,7 @@ Convenient but fragile.
 \item The endpoint will happily accept all of them, and \textit{the bug only surfaces later}, deep inside the function, when we try to use a value that does not look the way we assumed
 \end{enumerate}
 \end{frame}
+
 
 \begin{frame}[fragile]{Validating with Pydantic}
 \textbf{Describe the expected body format} up front.
@@ -325,6 +340,7 @@ def receiver(data: SecretMessage):
 
 FastAPI \textit{rejects a malformatted body} with \texttt{422 Unprocessable Entity}.
 \end{frame}
+
 
 \begin{frame}[fragile]{Receiving images}
     The server mirrors the Module A.2 client.
@@ -347,6 +363,7 @@ def inspect(req: ImageRequest):
 \end{frame}
 
 
+
 \section{Sending Back HTTP Responses}
 
 \begin{frame}[fragile]{Customizing status code, headers, and body}
@@ -366,6 +383,7 @@ def create_item(item: dict):
     \end{minted}
 \end{frame}
 
+
 \begin{frame}[fragile]{Customizing status code, headers, and body}
     For shorthand, we can declare a default status code on the decorator instead.
 
@@ -375,6 +393,7 @@ def create_item(item: dict):
     return {"created": item}  # returns status code 201 by default
     \end{minted}
 \end{frame}
+
 
 \begin{frame}[fragile]{Streaming responses with SSE}
 An SSE-enabled server mirrors the SSE-enabled client in Module A.2.
@@ -399,6 +418,7 @@ def stream():
 \end{frame}
 
 
+
 \section{Exercise}
 
 \begin{frame}{Build your first API server}
@@ -416,6 +436,7 @@ def stream():
     Endpoints can return hardcoded data.
 \end{frame}
 
+
 \begin{frame}{Extensions}
     \begin{enumerate}
         \item Use a Pydantic model to validate the \texttt{/v1/chat} body format.
@@ -431,6 +452,7 @@ def stream():
     Next module fills in the missing piece: the model behind the endpoints.
 \end{frame}
 
+
 \begin{frame}{What you should walk away with}
     By the end of the exercise, you should be able to:
     \begin{enumerate}
@@ -441,6 +463,7 @@ def stream():
     \vspace{0.5em}
     In the next module, we plug in real AI models into our API server.
 \end{frame}
+
 
 
 \appendix
