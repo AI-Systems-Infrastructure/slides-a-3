@@ -23,7 +23,7 @@
 \institute{%
     \href{https://www.yanlincs.com}{www.yanlincs.com}
 }
-\date{September 1st, 2026}
+\date{September 21st, 2026}
 \usepackage{AAU}
 % \AtBeginSection{}  % Remove section title slides
 \AtBeginSubsection{}  % Remove subsection title slides
@@ -90,33 +90,27 @@ subsubsectionstyle=show/shaded/hide]
 
 
 
-\section{From Consumer to Producer}
+\section{Warmup}
 
-\begin{frame}{Recap: where we are}
-So far we have been \textbf{API consumers}.
-We pointed our browsers, testing tools, and Python scripts at APIs that someone else wrote and someone else ran for us, and we got back answers.
-
-    \vspace{0.5em}
-    That is convenient, but it also means we are paying someone else's bills, playing by their rules, and waiting for their AI models to do the work.
-
-    \vspace{0.5em}
-In this module we flip the role and become \textbf{API producers}, \textit{building our own API server} that other programs can talk to.
+\begin{frame}{From Consumer to Producer}
+  \begin{itemize}
+    \item So far we have been \textbf{API consumers}: Our program interact with APIs that someone else publish
+    \item Convenient, but means we are \textit{paying someone else's bills} and \textit{playing by their rules}
+    \item This module: Flip the role and become \textbf{API producers}, building our own API server that other programs can talk to
+  \end{itemize}
 \note{
 }
 \end{frame}
 
 
-\begin{frame}{What an API server is}
-    The publicly accessible APIs we played with are not magic.
-    They are served by a program called an \emphasis{API server}: it sits at some address on the network, listens for incoming HTTP requests, and sends back HTTP responses.
+\begin{frame}{What is an API server}
+  APIs are served by a program called \textbf{API server}: It sits at an address on the network, listens for incoming HTTP requests, and sends back HTTP responses.
 
     \begin{figure}[htpb]
         \begin{center}
-            \includegraphics[width=0.5\textwidth]{api-server}
+            \includegraphics[width=0.6\textwidth]{api-server}
         \end{center}
     \end{figure}
-
-    We can do exactly the same thing on our own machine, just at a smaller scale.
 \note{
 }
 \end{frame}
@@ -125,36 +119,35 @@ In this module we flip the role and become \textbf{API producers}, \textit{build
 
 \section{Getting Started with FastAPI}
 
-\begin{frame}{Why a framework}
-    Just as \texttt{requests} saved us from writing raw HTTP on the client side, an API server framework saves us from writing raw HTTP on the server side.
-    Without one, we would have to:
-    \begin{enumerate}
-        \item Open a TCP socket
-        \item Parse incoming bytes into HTTP requests by hand
-        \item Route them to our own functions
-        \item Serialize the results back into HTTP responses
-    \end{enumerate}
 
-    An API server framework takes care of those for us.
-\note{
-}
-\end{frame}
+\begin{frame}[fragile]{API Server Framework: FastAPI}
+    A modern Python framework for building API servers, widely used in AI projects.
 
-
-\begin{frame}[fragile]{Why FastAPI}
-    A modern Python framework for building APIs, widely used in AI projects.
-
+    \vspace{1em}
+\begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      Without a framework:
     \begin{itemize}
-        \item A working server fits in just a few lines
-        \item Uses Python type hints to validate incoming data and generate documentation automatically
-        \item Built-in support for asynchronous programming, useful once we serve models that take seconds to respond
+        \item Open a TCP socket
+        \item Parse incoming HTTP requests
+        \item Route requests to functions
+        \item Serialize HTTP responses
     \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      With FastAPI framework:
+    \begin{itemize}
+        \item A working server fits in just a few lines of code
+        \item Built-in support for body format checking, asynchronous programming, etc.
+    \end{itemize}
+    \end{column}
+\end{columns}
 
     \begin{block}{Install}
         \begin{minted}{bash}
 pip install "fastapi[standard]"
         \end{minted}
-\texttt{[standard]} also installs \texttt{uvicorn}, a small program that we need for running our FastAPI app in practice.
+\texttt{[standard]} installs additional packages that are handy for deploying the API server later.
     \end{block}
 \note{
 }
@@ -168,7 +161,7 @@ from fastapi import FastAPI
 
 app = FastAPI(title="My API Server", version="1.0.0")
 
-@app.get("/")  # Accessible at URL `http://<server-ip>:<port>/`
+@app.get("/")
 def read_root():
     return {"message": "Welcome to my API server!"}
         \end{minted}
@@ -180,29 +173,29 @@ fastapi dev main.py
         \end{minted}
     \end{block}
 
-    \texttt{@app.get("/")} attaches a function to the \texttt{GET /} route.
-    FastAPI turns the returned dict into a JSON response.
+    Our server will should be accessible at the URL \texttt{http://127.0.0.1:<port>/}.
 \note{
 }
 \end{frame}
 
 
 \begin{frame}[fragile]{Reading the server output}
-    Try accessing the URL with the Module A.1 API test tool.
-
+    \begin{block}{Startup message}
     \begin{minted}{text}
 INFO:     Uvicorn running on http://127.0.0.1:8000
 INFO:     Application startup complete.
+    \end{minted}
 
+      Our server is running and accessible at the IP address \texttt{127.0.0.1} and port \texttt{8000}.
+    \end{block}
+
+    \begin{block}{Message after the API is accessed}
+    \begin{minted}{text}
 INFO:     127.0.0.1:56835 - "GET / HTTP/1.1" 200 OK
     \end{minted}
 
-    \vspace{0.5em}
-    \begin{itemize}
-        \item \texttt{127.0.0.1} is the loopback IP, so only this machine can reach it
-        \item \texttt{8000} is the port our server is listening on
-        \item Every request gets logged with its sender's address, method, path, and status code
-    \end{itemize}
+Every request gets logged with its sender's address, method, path, and status code
+    \end{block}
 \note{
 }
 \end{frame}
@@ -211,37 +204,34 @@ INFO:     127.0.0.1:56835 - "GET / HTTP/1.1" 200 OK
 
 \section{Creating \texttt{GET} Endpoints}
 
-\begin{frame}[fragile]{Adding endpoints}
-    A real API usually has more than one endpoint.
-    Adding another \texttt{GET} endpoint is just a matter of adding another decorated function.
+\begin{frame}[fragile]{Creating multiple endpoints}
+    Creating multiple \texttt{GET} endpoint is just a matter of implementing multiple decorated function.
 
     \begin{minted}{python}
-@app.get("/")  # Accessible at URL `http://<server-ip>:<port>/`
+@app.get("/")  # Accessible at URL `http://<ip>:<port>/`
 def read_root():
     return {"message": "Welcome to my API server!"}
 
-@app.get("/secret")  # Accessible at URL `http://<server-ip>:<port>/secret`
+@app.get("/secret")  # Accessible at URL `http://<ip>:<port>/secret`
 def get_secret():
     return {"message": "You found my secret!"}
     \end{minted}
 
-    The function name is up to us.
-    FastAPI only cares about the decorator and the path.
+    Function name is arbitrary.
+    Only the path in the decorator determines the URL of the endpoint.
 \note{
 }
 \end{frame}
 
 
 \begin{frame}[fragile]{Reading request headers}
-    Sometimes an endpoint needs to look at the request headers, for example to figure out who is calling.
-    FastAPI exposes them through the \texttt{Header} dependency.
-
     \begin{minted}{python}
 from fastapi import Header
 
-@app.get("/whoami")
-def whoami(user_agent: str | None = Header(default=None)):
-    return {"user_agent": user_agent}
+@app.get("/")
+def read_root(user_agent: str | None = Header(default=None)):
+    # `user_agent` will contain the value of the `User-Agent` header.
+    return {"message": f"Welcome {user_agent} to my API server!"}
     \end{minted}
 
     \begin{itemize}
@@ -253,21 +243,16 @@ def whoami(user_agent: str | None = Header(default=None)):
 \end{frame}
 
 
-\begin{frame}{API versioning}
-Once an API is in use, \textit{changing the API specification} is risky.
-Existing clients might still expect the old format, and shipping a breaking change overnight will quietly break their software.
-
-\begin{block}{A common solution}
-\begin{enumerate}
-\item Keep the old version running while \textbf{the new version lives at a different path}
-\item Clients can switch to the new version when they are ready
-\item This is exactly what most AI providers do with the \texttt{/v1/} prefix on their endpoints
-\end{enumerate}
-\end{block}
+\begin{frame}{API versioning}{Challenges in updating API specification}
+  \begin{itemize}
+    \item We might need to update the specification of our APIs at some point
+    \item Once our APIs are published and in use, changing the API specification is risky
+    \item Existing programs still expect the old format, and shipping a breaking change overnight will quietly break them
+  \end{itemize}
 
     \begin{figure}[htpb]
         \begin{center}
-            \includegraphics[width=0.5\textwidth]{api_version_update}
+            \includegraphics[width=0.7\textwidth]{program_explode}
         \end{center}
     \end{figure}
 \note{
@@ -275,10 +260,26 @@ Existing clients might still expect the old format, and shipping a breaking chan
 \end{frame}
 
 
-\begin{frame}[fragile]{Versioning with \texttt{APIRouter}}
+\begin{frame}{API versioning}{A common practice in updating API specification}
+\begin{itemize}
+\item Keep the old version running while \textbf{the new version lives at a different path}
+\item Existing programs can switch to the new version when they are ready
+\item This is exactly what most AI providers do with the \texttt{/v1/} prefix on their endpoints
+\end{itemize}
+
+    \begin{figure}[htpb]
+        \begin{center}
+            \includegraphics[width=0.7\textwidth]{api_version_update}
+        \end{center}
+    \end{figure}
+\note{
+}
+\end{frame}
+
+
+\begin{frame}[fragile]{API versioning}{Versioning with \texttt{APIRouter}}
     \begin{minted}{python}
 from fastapi import APIRouter
-
 v1_router = APIRouter(prefix="/v1")
 v2_router = APIRouter(prefix="/v2")
 
@@ -301,20 +302,18 @@ app.include_router(v2_router)
 \begin{frame}[fragile]{URL templates and query parameters}
     \begin{block}{URL template, placeholder in the path}
         \begin{minted}{python}
-@app.get("/parrot/{message}")  # `http://<server-ip>:<port>/parrot/<sth>`
+@app.get("/parrot/{message}")  # `http://<ip>:<port>/parrot/<sth>`
 def repeat(message: str):
     return {"message": message}
         \end{minted}
-        \texttt{GET /parrot/hello} returns \texttt{\{"message": "hello"\}}.
     \end{block}
 
     \begin{block}{Query parameter, after \texttt{?} in the URL}
         \begin{minted}{python}
-@app.get("/secret")  # `http://<server-ip>:<port>/secret?user=<user_id>`
+@app.get("/secret")  # `http://<ip>:<port>/secret?user=<user_id>`
 def get_secret(user: int = 0):
     return {"message": f"User {user} found my secret!"}
         \end{minted}
-        \texttt{GET /secret?user=2} returns the personalized message.
     \end{block}
 \note{
 }
@@ -324,46 +323,44 @@ def get_secret(user: int = 0):
 
 \section{Creating \texttt{POST} Endpoints}
 
-\begin{frame}{When we need \texttt{POST} endpoints}
-`GET` endpoints are great for reading data.
-As soon as we want clients to \textbf{send us something more substantial} than a few URL parameters, we move to \texttt{POST}.
+\begin{frame}{Recall: When we need \texttt{POST} endpoints}
+  We need \texttt{POST} endpoints to receive \textbf{data that are more substantial than a few URL parameters} sent to us by the clients.
 
     \begin{itemize}
-        \item File uploads
         \item Chat messages
+        \item PDF Documents
         \item Images for an AI model
     \end{itemize}
-
-    \vspace{0.5em}
-    This is also the method most AI APIs use for actual inference calls, since the prompt, the image, or whatever else we want the model to process is shipped through the request body.
 \note{
 }
 \end{frame}
 
 
-\begin{frame}[fragile]{Reading the body, the naive way}
+\begin{frame}[fragile]{Reading the body}{The naive way}
     \begin{minted}{python}
 @app.post("/echo")
 def echo(data: dict):
+    # `data` will contain the whole incoming request body
     return {"received": data}
     \end{minted}
 
-Convenient but fragile.
+    \vspace{1em}
+Simple to code, but fragile.
 \begin{enumerate}
-\item Nothing stops a client from sending a body with an \textit{unexpected format}: a missing field, an extra field, or the wrong type for an existing field
-\item The endpoint will happily accept all of them, and \textit{the bug only surfaces later}, deep inside the function, when we try to use a value that does not look the way we assumed
+\item A client may send a body with an \textit{unexpected format}: a missing field, an extra field, or the wrong type for an existing field
+\item The endpoint will happily accept all of them, and \textit{the bug only surfaces later} when we try to use a value that does not look the way we assumed
 \end{enumerate}
 \note{
 }
 \end{frame}
 
 
-\begin{frame}[fragile]{Validating with Pydantic}
+\begin{frame}[fragile]{Reading the body}{Validating with Pydantic}
 \textbf{Describe the expected body format} up front.
+FastAPI will \textit{reject a malformatted body} before the it is processed.
 
     \begin{minted}{python}
 from pydantic import BaseModel
-
 class SecretMessage(BaseModel):
     user: int
     message: str
@@ -374,29 +371,25 @@ def receiver(data: SecretMessage):
     return {"message":
             f"User {data.user} sent '{data.message}' on {data.date}."}
     \end{minted}
-
-FastAPI \textit{rejects a malformatted body} with \texttt{422 Unprocessable Entity}.
 \note{
 }
 \end{frame}
 
 
-\begin{frame}[fragile]{Receiving images}
-    The server mirrors the Module A.2 client.
-    We accept a Base64 string and decode it back into the actual image before processing.
+\begin{frame}[fragile]{Reading the body}{Receiving images}
+    Mirrors the technique for sending images in Module A.2.
+    We accept a \texttt{string} and decode it back into the actual image before processing.
 
     \begin{minted}{python}
 class ImageRequest(BaseModel):
-    image: str  # Base64-encoded image bytes
+    image: str  # Base64-encoded image
 
 @app.post("/inspect")
 def inspect(req: ImageRequest):
-    try:
-        encoded = req.image.split(",", 1)[1] \
-            if req.image.startswith("data:") else req.image
-        image = Image.open(BytesIO(base64.b64decode(encoded)))
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Invalid image: {e}")
+    # Decode the encoded image back to raw bytes
+    encoded = req.image.split(",", 1)[1] \
+        if req.image.startswith("data:") else req.image
+    image = Image.open(BytesIO(base64.b64decode(encoded)))
     return {"format": image.format, "size": image.size}
     \end{minted}
 \note{
@@ -405,9 +398,9 @@ def inspect(req: ImageRequest):
 
 
 
-\section{Sending Back HTTP Responses}
+\section{Sending HTTP Responses}
 
-\begin{frame}[fragile]{Customizing status code, headers, and body}
+\begin{frame}[fragile]{Customizing status code, headers, and body}{Fully customize with \texttt{Response}}
     Returning a Python dictionary gives the default \texttt{200 OK} response.
     To customize the response, we return a \texttt{Response} object.
 
@@ -427,9 +420,7 @@ def create_item(item: dict):
 \end{frame}
 
 
-\begin{frame}[fragile]{Customizing status code, headers, and body}
-    For shorthand, we can declare a default status code on the decorator instead.
-
+\begin{frame}[fragile]{Customizing status code, headers, and body}{Declare default status code on the decorator}
     \begin{minted}{python}
 @app.post("/items", status_code=201)
 def create_item(item: dict):
@@ -441,7 +432,7 @@ def create_item(item: dict):
 
 
 \begin{frame}[fragile]{Streaming responses with SSE}
-An SSE-enabled server mirrors the SSE-enabled client in Module A.2.
+Mirrors the SSE-enabled client in Module A.2.
     A generator wrapped in \texttt{StreamingResponse} emits the events.
 
     \begin{minted}{python}
@@ -458,8 +449,6 @@ def stream():
     return StreamingResponse(fake_token_stream(),
                              media_type="text/event-stream")
     \end{minted}
-
-    Each \texttt{yield} sends one chunk. \texttt{media\_type} prevents proxy buffering.
 \note{
 }
 \end{frame}
@@ -475,12 +464,9 @@ def stream():
         \begin{enumerate}
             \item Versioned \texttt{GET /v1/hello} returning a hardcoded greeting
             \item Versioned \texttt{POST /v1/chat} accepting a JSON body with a \texttt{message} field, returning a hardcoded reply
-            \item Run with \texttt{fastapi dev main.py}, point A.2 client at \texttt{http://127.0.0.1:8000/v1/chat}
+            \item To test, modify the A.2 client to point at \texttt{http://127.0.0.1:8000/v1/chat}
         \end{enumerate}
     \end{block}
-
-    No real AI yet.
-    Endpoints can return hardcoded data.
 \note{
 }
 \end{frame}
@@ -488,31 +474,13 @@ def stream():
 
 \begin{frame}{Extensions}
     \begin{enumerate}
-        \item Use a Pydantic model to validate the \texttt{/v1/chat} body format.
-              Send a malformed body and check the \texttt{422} response
-        \item Add \texttt{/v1/chat/stream}, an SSE endpoint that emits a hardcoded reply word by word.
-              Have the A.2 streaming client consume it
-        \item Add an endpoint that accepts a Base64-encoded image and returns its size and format.
-              Send a real image from the A.2 program
+        \item Use a Pydantic model to validate the body format
+        \item Add an SSE endpoint that emits a hardcoded reply word by word
+        \item Add an endpoint that accepts images
     \end{enumerate}
 
     \vspace{0.5em}
     By the end, you have a small but real API server that mirrors production AI APIs.
-    Next module fills in the missing piece: the model behind the endpoints.
-\note{
-}
-\end{frame}
-
-
-\begin{frame}{What you should walk away with}
-    By the end of the exercise, you should be able to:
-    \begin{enumerate}
-        \item Understand how the servers behind the APIs you've been interacting with are implemented
-        \item Design and implement an API server that mirrors the shape of a production AI API server
-    \end{enumerate}
-
-    \vspace{0.5em}
-    In the next module, we plug in real AI models into our API server.
 \note{
 }
 \end{frame}
