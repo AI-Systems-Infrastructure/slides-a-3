@@ -94,7 +94,7 @@ subsubsectionstyle=show/shaded/hide]
 
 \begin{frame}{From Consumer to Producer}
   \begin{itemize}
-    \item So far we have been \textbf{API consumers}: Our program interact with APIs that someone else publish
+    \item So far we have been \textbf{API consumers}: Our program interacts with APIs that someone else publishes
     \item Convenient, but means we are \textit{paying someone else's bills} and \textit{playing by their rules}
     \item This module: Flip the role and become \textbf{API producers}, building our own API server that other programs can talk to
   \end{itemize}
@@ -103,8 +103,8 @@ subsubsectionstyle=show/shaded/hide]
 \end{frame}
 
 
-\begin{frame}{What is an API server}
-  APIs are served by a program called \textbf{API server}: It sits at an address on the network, listens for incoming HTTP requests, and sends back HTTP responses.
+\begin{frame}{What is an API server?}
+  APIs are served by a program called an \textbf{API server}: It sits at an address on the network, listens for incoming HTTP requests, and sends back HTTP responses.
 
     \begin{figure}[htpb]
         \begin{center}
@@ -173,7 +173,7 @@ fastapi dev main.py
         \end{minted}
     \end{block}
 
-    Our server will should be accessible at the URL \texttt{http://127.0.0.1:<port>/}.
+    Our server should be accessible at the URL \texttt{http://127.0.0.1:<port>/}.
 \note{
 }
 \end{frame}
@@ -194,7 +194,7 @@ INFO:     Application startup complete.
 INFO:     127.0.0.1:56835 - "GET / HTTP/1.1" 200 OK
     \end{minted}
 
-Every request gets logged with its sender's address, method, path, and status code
+Every request gets logged with its sender's address, method, path, and status code.
     \end{block}
 \note{
 }
@@ -205,7 +205,7 @@ Every request gets logged with its sender's address, method, path, and status co
 \section{Creating \texttt{GET} Endpoints}
 
 \begin{frame}[fragile]{Creating multiple endpoints}
-    Creating multiple \texttt{GET} endpoint is just a matter of implementing multiple decorated function.
+    Creating multiple \texttt{GET} endpoints is just a matter of implementing multiple decorated functions.
 
     \begin{minted}{python}
 @app.get("/")  # Accessible at URL `http://<ip>:<port>/`
@@ -217,7 +217,7 @@ def get_secret():
     return {"message": "You found my secret!"}
     \end{minted}
 
-    Function name is arbitrary.
+    The function name is arbitrary.
     Only the path in the decorator determines the URL of the endpoint.
 \note{
 }
@@ -328,7 +328,7 @@ def get_secret(user: int = 0):
 
     \begin{itemize}
         \item Chat messages
-        \item PDF Documents
+        \item PDF documents
         \item Images for an AI model
     \end{itemize}
 \note{
@@ -357,7 +357,7 @@ Simple to code, but fragile.
 
 \begin{frame}[fragile]{Reading the body}{Validating with Pydantic}
 \textbf{Describe the expected body format} up front.
-FastAPI will \textit{reject a malformatted body} before the it is processed.
+FastAPI will \textit{reject a malformatted body} before it is processed.
 
     \begin{minted}{python}
 from pydantic import BaseModel
